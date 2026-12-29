@@ -48,7 +48,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Without this, every server error reaches the browser as a 403.
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/api/auth/login", "/api/auth/refresh", "/h2-console/**").permitAll()
+                        .requestMatchers("/health", "/error", "/api/auth/login", "/api/auth/refresh", "/h2-console/**")
+                                .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/staff").hasRole("MD")
                         .anyRequest().authenticated())
                 .headers(headers -> headers
