@@ -39,10 +39,10 @@ public class InsightsController {
     private final InsightData data;
     private final ObjectMapper json;
 
-    @Value("${app.ai.api-key:${ANTHROPIC_API_KEY:}}")
+    @Value("${app.ai.api-key:${GEMINI_API_KEY:}}")
     private String apiKey;
 
-    @Value("${app.ai.model:claude-sonnet-5-6}")
+    @Value("${app.ai.model:gemini-3.8-flash}")
     private String model;
 
     public record Question(@NotBlank @Size(max = 500) String question) {}
@@ -61,16 +61,17 @@ public class InsightsController {
     @PostMapping("/ask")
     public Answer ask(@Valid @RequestBody Question body) {
         if (apiKey.isBlank()) {
-            throw new BadRequestException("The assistant is not set up yet. Add ANTHROPIC_API_KEY to the backend.");
+            throw new BadRequestException("The assistant is not set up yet. Add a Gemini API key to the backend.");
         }
         try {
             String content = "Data:\n" + json.writeValueAsString(data.snapshot()) + "\n\nQuestion: " + body.question();
-            String payload = json.writeValueAsString(Map.of("model", model, "max_tokens", 4000, "system", RULES,
-                "messages", List.of(Map.of("role", "user", "content", content))));
-            HttpRequest request = HttpRequest.newBuilder(URI.create("https://api.anthropic.com/v1/messages"))
+            String payload = json.writeValueAsString(Map.of(
+                "system_instruction", Map.of("parts", List.of(Map.of("text", RULES))),
+                "contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", content))))));
+            HttpRequest request = HttpRequest.newBuilder(URI.create(
+                    "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"))
                 .timeout(Duration.ofSeconds(80))
-                .header("x-api-key", apiKey)
-                .header("anthropic-version", "2023-06-01")
+                .header("x-goog-api-key", apiKey.trim())
                 .header("content-type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(payload))
                 .build();
@@ -82,8 +83,8 @@ public class InsightsController {
                     + result.path("error").path("message").asText("error " + response.statusCode()));
             }
             StringBuilder answer = new StringBuilder();
-            for (JsonNode block : result.path("content")) {
-                if ("text".equals(block.path("type").asText())) answer.append(block.path("text").asText());
+            for (JsonNode part : result.path("candidates").path(0).path("content").path("parts")) {
+                if (!part.path("thought").asBoolean()) answer.append(part.path("text").asText());
             }
             if (answer.isEmpty()) throw new BadRequestException("No answer came back. Try a shorter question.");
             return new Answer(answer.toString());
