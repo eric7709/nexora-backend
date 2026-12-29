@@ -57,7 +57,7 @@ public class ProductionOrderController {
     }
 
     @PatchMapping("/{id}/payment-status")
-    @PreAuthorize("hasAnyRole('MD', 'ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('MD', 'ACCOUNTANT', 'OPERATIONS', 'SALES')")
     public ProductionOrderResponseDTO payment(
         @PathVariable Long id,
         @Valid @RequestBody UpdatePaymentStatusRequest request

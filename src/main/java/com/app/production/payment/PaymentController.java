@@ -145,7 +145,7 @@ public class PaymentController {
     /** Delivery money in from a customer, or out to a courier. */
     @PostMapping("/delivery")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('MD', 'ACCOUNTANT')")
+    @PreAuthorize("hasAnyRole('MD', 'ACCOUNTANT', 'OPERATIONS')")
     @Transactional
     public void delivery(@Valid @RequestBody DeliveryPayment body) {
         var order = orders.findById(body.orderId())
