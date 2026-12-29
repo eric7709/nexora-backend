@@ -33,7 +33,7 @@ public class StatisticsInsightsController {
                            List<Line> carriedOver) {}
 
     @GetMapping("/insights")
-    @PreAuthorize("hasRole('MD')")
+    @PreAuthorize("hasAnyRole('MD', 'OPERATIONS')")
     @Transactional(readOnly = true)
     public Insights insights(@RequestParam String from, @RequestParam String to) {
         LocalDate start = LocalDate.parse(from), end = LocalDate.parse(to);

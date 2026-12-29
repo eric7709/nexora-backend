@@ -30,7 +30,7 @@ public class StatisticsController {
                             List<Due> toDeliver, List<Due> toStart) {}
 
     @GetMapping("/dashboard")
-    @PreAuthorize("hasRole('MD')")
+    @PreAuthorize("hasAnyRole('MD', 'OPERATIONS')")
     @Transactional(readOnly = true)
     public Dashboard dashboard(@RequestParam String from, @RequestParam String to) {
         LocalDate start = LocalDate.parse(from), end = LocalDate.parse(to);
@@ -78,7 +78,7 @@ public class StatisticsController {
     public record Stats(Period current, Period previous, Period today, Period lastMonthDay) {}
 
     @GetMapping
-    @PreAuthorize("hasRole('MD')")
+    @PreAuthorize("hasAnyRole('MD', 'OPERATIONS')")
     @Transactional(readOnly = true)
     public Stats get(@RequestParam String from, @RequestParam String to) {
         LocalDate start = LocalDate.parse(from), end = LocalDate.parse(to), now = LocalDate.now();
