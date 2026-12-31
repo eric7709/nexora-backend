@@ -33,6 +33,7 @@ public class InsightTools {
     private final PaymentRepository payments;
     private final FundRequestRepository fundRequests;
     private final InsightData data;
+    private final InsightQuery query;
 
     /** What Gemini is told it can call. */
     public List<Map<String, Object>> declarations() {
@@ -52,7 +53,9 @@ public class InsightTools {
             tool("fund_spending",
                 "Staff fund requests (airtime, refunds, transport, supplies) with totals. All filters are optional.",
                 "from", "to", "staff", "type", "status"),
-            tool("delayed_orders", "Orders that are late, due soon or stuck right now."));
+            tool("delayed_orders", "Orders that are late, due soon or stuck right now."),
+            tool("describe_database", "The tables and columns you may query. Call this before run_query."),
+            tool("run_query", "Run one PostgreSQL SELECT for anything the other lookups do not cover.", "sql"));
     }
 
     @Transactional(readOnly = true)
@@ -64,6 +67,8 @@ public class InsightTools {
             case "money_movements" -> money(args);
             case "fund_spending" -> funds(args);
             case "delayed_orders" -> Map.of("orders", data.delays());
+            case "describe_database" -> query.describe();
+            case "run_query" -> query.run(args.get("sql"));
             default -> Map.of("error", "Unknown lookup: " + name);
         };
     }
@@ -164,6 +169,7 @@ public class InsightTools {
                 case "step" -> "Order step, for example production started";
                 case "type" -> "AIRTIME, REFUND, TRANSPORT, SUPPLIES or OTHER";
                 case "status" -> "PENDING, PAID or REJECTED";
+                case "sql" -> "A single SELECT statement";
                 default -> "Part of a name";
             };
             properties.put(input, Map.of("type", "STRING", "description", hint));
