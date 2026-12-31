@@ -65,9 +65,8 @@ public class CreateSalesOrder {
             throw new BadRequestException("Enter the amount shown on the receipt");
         }
 
-        // Delivery details are collected later.
         ProductionOrder order = createOrder.create(new ProductionOrderRequestDTO(
-            items, request.amountPaid(), null, customer.getId()), Boolean.TRUE.equals(request.mdCustomer()));
+            items, request.amountPaid(), request.deliveryAddress(), customer.getId()), Boolean.TRUE.equals(request.mdCustomer()));
         order.setSalesPerson(salesPerson);
         order.setReceiptUrl(request.receiptUrl());
         ledger.customer(order.getId(), order.getAmountPaid(), request.receiptUrl());

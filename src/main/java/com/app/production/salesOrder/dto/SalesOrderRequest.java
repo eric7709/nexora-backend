@@ -19,5 +19,6 @@ public record SalesOrderRequest(
     @jakarta.validation.constraints.Size(max = 500)
     @jakarta.validation.constraints.Pattern(regexp = "^https://.+", message = "Receipt URL must be https")
     String receiptUrl,
-    Boolean mdCustomer
+    Boolean mdCustomer,
+    @jakarta.validation.constraints.Size(max = 500) String deliveryAddress
 ) {}

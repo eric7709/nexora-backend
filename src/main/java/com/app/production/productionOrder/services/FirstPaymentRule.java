@@ -14,6 +14,11 @@ final class FirstPaymentRule {
 
     static void check(ProductionOrder order, BigDecimal amount) {
         if (Boolean.TRUE.equals(order.getLowDepositApproved()) || isMd()) return;
+        require(order, amount);
+    }
+
+    /** The 70% minimum with no exemptions, for money entered on a new order. */
+    static void require(ProductionOrder order, BigDecimal amount) {
         BigDecimal minimum = order.getTotal().multiply(MINIMUM_SHARE).setScale(2, RoundingMode.UP);
         if (amount.compareTo(minimum) < 0) {
             throw new BadRequestException("The first payment must be at least 70% (" + minimum.toPlainString()

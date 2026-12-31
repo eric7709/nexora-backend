@@ -59,7 +59,8 @@ public class CreateProductionOrder {
             // Any later part payment is accepted too, without the 70% minimum.
             order.setLowDepositApproved(true);
         }
-        if (request.amountPaid().signum() > 0) FirstPaymentRule.check(order, request.amountPaid());
+        // Only the MD's own customer may pay less, whoever is entering the order.
+        if (!mdCustomer && request.amountPaid().signum() > 0) FirstPaymentRule.require(order, request.amountPaid());
         order.setAmountPaid(request.amountPaid());
         order.refreshPaymentStatus();
 
