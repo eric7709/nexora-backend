@@ -1,11 +1,13 @@
 package com.app.production.insights;
 
+import com.app.production.company.Company;
 import com.app.production.fundRequest.FundRequest;
 import com.app.production.fundRequest.FundRequestRepository;
 import com.app.production.payment.Payment;
 import com.app.production.payment.PaymentRepository;
 import com.app.production.payment.PaymentType;
 import com.app.production.productionOrder.ProductionOrder;
+import com.app.production.productionOrder.ProductionOrderItem;
 import com.app.production.productionOrder.ProductionOrderRepository;
 import com.app.production.productionOrder.enums.OrderStatus;
 import java.math.BigDecimal;
@@ -38,6 +40,9 @@ public class InsightTools {
             tool("sales_by_sales_person",
                 "Order count, order value and amount paid for each sales person, for orders created in a period. Rejected orders are left out.",
                 "from", "to"),
+            tool("top_companies",
+                "Companies ranked by order value for orders created in a period, with each one's order count. Rejected orders are left out.",
+                "from", "to"),
             tool("search_orders",
                 "Orders with count, total value, amount paid and balance owed. Use owingOnly for who owes money. All filters are optional.",
                 "from", "to", "customer", "salesPerson", "step", "owingOnly"),
@@ -54,6 +59,7 @@ public class InsightTools {
     public Map<String, Object> run(String name, Map<String, String> args) {
         return switch (name) {
             case "sales_by_sales_person" -> sales(args);
+            case "top_companies" -> companies(args);
             case "search_orders" -> searchOrders(args);
             case "money_movements" -> money(args);
             case "fund_spending" -> funds(args);
@@ -73,6 +79,21 @@ public class InsightTools {
                 "amountPaid", sum(e.getValue(), ProductionOrder::getAmountPaid)))
             .toList();
         return row("salesPeople", rows);
+    }
+
+    private Map<String, Object> companies(Map<String, String> args) {
+        Map<Company, List<ProductionOrderItem>> byCompany = orders.findAll().stream()
+            .filter(o -> o.getOrderStatus() != OrderStatus.REJECTED)
+            .filter(o -> inPeriod(o.getCreatedAt(), args))
+            .flatMap(o -> o.getItems().stream())
+            .collect(Collectors.groupingBy(i -> i.getProduct().getCompany()));
+        List<Map<String, Object>> rows = byCompany.entrySet().stream()
+            .map(e -> row("company", e.getKey().getName(),
+                "orders", e.getValue().stream().map(i -> i.getProductionOrder().getId()).distinct().count(),
+                "orderValue", sum(e.getValue(), ProductionOrderItem::lineTotal)))
+            .sorted((a, b) -> ((BigDecimal) b.get("orderValue")).compareTo((BigDecimal) a.get("orderValue")))
+            .toList();
+        return row("deliveryFeesLeftOut", true, "companies", rows);
     }
 
     private Map<String, Object> searchOrders(Map<String, String> args) {
