@@ -64,7 +64,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("https://nexora-frontend-blond-seven.vercel.app"));
+        configuration.setAllowedOrigins(List.of("https://nexora-frontend-blond-seven.vercel.app", "http://localhost:3000"));
         configuration.setAllowedMethods(
             List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
         );
