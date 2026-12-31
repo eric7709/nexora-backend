@@ -13,6 +13,8 @@ public class ProductionOrderSearchCriteria extends SearchCriteria {
     private com.app.production.productionOrder.enums.OrderStatus orderStatus;
     private com.app.production.productionOrder.enums.OrderDeliveryStatus deliveryStatus;
     private boolean excludeRejected;
+    /** Lists orders still waiting for a work order before all others. */
+    private boolean awaitingWorkOrderFirst;
     /** Orders with customer money recorded between these dates. */
     @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
     private java.time.LocalDate paidFrom;

@@ -3,6 +3,7 @@ package com.app.production.productionOrder.services;
 import com.app.production.productionOrder.ProductionOrderItem;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Order;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 import java.util.function.Function;
@@ -17,6 +18,9 @@ import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -25,6 +29,9 @@ public class SearchProductionOrders {
     private final ProductionOrderRepository repository;
 
     public Page<ProductionOrder> search(ProductionOrderSearchCriteria criteria) {
+        Pageable pageable = Paging.pageable(criteria, Set.of("id", "paymentStatus", "amountPaid", "total"));
+        Sort sort = pageable.getSort();
+        boolean pinned = criteria.isAwaitingWorkOrderFirst();
         return repository.findAll((root, query, builder) -> {
             List<Predicate> predicates = new ArrayList<>();
             if (criteria.getSearch() != null && !criteria.getSearch().isBlank()) {
@@ -102,10 +109,21 @@ public class SearchProductionOrders {
                     return builder.and(price.toArray(Predicate[]::new));
                 }));
             }
+            // The count query must not be ordered.
+            if (pinned && query.getResultType() != Long.class && query.getResultType() != long.class) {
+                List<Order> order = new ArrayList<>();
+                order.add(builder.asc(builder.selectCase()
+                    .when(builder.equal(root.get("orderStatus"),
+                        com.app.production.productionOrder.enums.OrderStatus.PAYMENT_ACCEPTED), 0)
+                    .otherwise(1)));
+                sort.forEach(s -> order.add(s.isAscending()
+                    ? builder.asc(root.get(s.getProperty()))
+                    : builder.desc(root.get(s.getProperty()))));
+                query.orderBy(order);
+            }
             return builder.and(predicates.toArray(Predicate[]::new));
-        }, Paging.pageable(criteria, Set.of(
-            "id", "paymentStatus", "amountPaid", "total"
-        )));
+            // A sort on the page request would replace the order set above.
+        }, pinned ? PageRequest.of(pageable.getPageNumber(), pageable.getPageSize()) : pageable);
     }
 
     /** EXISTS subquery: an order with several matching items is still returned once. */
