@@ -16,15 +16,18 @@ public class StaffController {
     private final StaffRepository staff;
     private final com.app.production.notification.NotificationRepository notifications;
 
-    public record Member(Long id, String fullName, String email, StaffRole role, boolean active) {}
+    public record Member(Long id, String fullName, String email, StaffRole role, boolean active,
+                         Integer birthMonth, Integer birthDay) {}
 
     @GetMapping
     @org.springframework.security.access.prepost.PreAuthorize("hasRole('MD')")
     public List<Member> list() {
-        return staff.findAll().stream().map(s -> new Member(s.getId(), s.getFullName(), s.getEmail(), s.getRole(), s.isActive())).toList();
+        return staff.findAll().stream().map(s -> new Member(s.getId(), s.getFullName(), s.getEmail(), s.getRole(), s.isActive(),
+            s.getBirthMonth(), s.getBirthDay())).toList();
     }
 
-    public record Change(String fullName, String email, StaffRole role, Boolean active) {}
+    public record Change(String fullName, String email, StaffRole role, Boolean active,
+                         Integer birthMonth, Integer birthDay) {}
 
     @org.springframework.web.bind.annotation.PatchMapping("/{id}")
     @org.springframework.security.access.prepost.PreAuthorize("hasRole('MD')")
@@ -50,6 +53,13 @@ public class StaffController {
         }
         if (change.role() != null) member.setRole(change.role());
         if (change.active() != null) member.setActive(change.active());
+        // Left out: unchanged. Both zero: remove the birthday.
+        if (change.birthMonth() != null || change.birthDay() != null) {
+            boolean clear = Integer.valueOf(0).equals(change.birthMonth()) && Integer.valueOf(0).equals(change.birthDay());
+            if (!clear) com.app.production.common.Birthday.check(change.birthMonth(), change.birthDay());
+            member.setBirthMonth(clear ? null : change.birthMonth());
+            member.setBirthDay(clear ? null : change.birthDay());
+        }
     }
 
     @org.springframework.web.bind.annotation.DeleteMapping("/{id}")

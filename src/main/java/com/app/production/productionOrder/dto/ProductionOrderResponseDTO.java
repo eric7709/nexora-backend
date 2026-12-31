@@ -27,5 +27,6 @@ public record ProductionOrderResponseDTO(
     String rejectionReason,
     boolean lowDepositApproved,
     String salesPersonName,
-    boolean mdCustomer
+    boolean mdCustomer,
+    String fundRejectionReason
 ) {}

@@ -19,17 +19,9 @@ public class RegisterStaff {
     private final PasswordEncoder passwordEncoder;
     private final CreateAuthResponse createAuthResponse;
 
-    private final org.springframework.mail.javamail.JavaMailSender mail;
-
     /** Off while testing; turn on when live. */
     @Value("${app.auth.email-passwords:false}")
     private boolean emailPasswords;
-
-    @Value("${app.frontend-url:http://localhost:3000}")
-    private String frontendUrl;
-
-    @Value("${spring.mail.username:}")
-    private String sender;
 
     @Value("${app.auth.default-password:Password@123}")
     private String defaultStaffPassword;
@@ -42,35 +34,25 @@ public class RegisterStaff {
             throw new BadRequestException("A staff account with this email already exists");
         }
 
+        com.app.production.common.Birthday.check(request.birthMonth(), request.birthDay());
+
         Staff staff = new Staff();
         staff.setFullName(request.fullName().trim());
         staff.setEmail(email);
         String password = emailPasswords ? randomPassword() : defaultStaffPassword;
         staff.setPassword(passwordEncoder.encode(password));
+        // PasswordEmailWorker picks this up, sets the password it emails, and retries if needed.
+        if (emailPasswords) staff.setPasswordEmailDueAt(java.time.LocalDateTime.now());
         staff.setRole(request.role());
         staff.setActive(true);
+        staff.setBirthMonth(request.birthMonth());
+        staff.setBirthDay(request.birthDay());
 
         Staff saved = staffRepository.save(staff);
-        // A failed send undoes the account, so nobody is left without their password.
-        if (emailPasswords) send(saved, password);
         return createAuthResponse.execute(saved);
     }
 
-    private void send(Staff staff, String password) {
-        var message = new org.springframework.mail.SimpleMailMessage();
-        message.setFrom(sender);
-        message.setTo(staff.getEmail());
-        message.setSubject("Your Nexora account");
-        message.setText("Hello " + staff.getFullName() + ",\n\nSign in at " + frontendUrl + "/login\nEmail: "
-            + staff.getEmail() + "\nPassword: " + password + "\n");
-        try {
-            mail.send(message);
-        } catch (org.springframework.mail.MailException e) {
-            throw new BadRequestException("The password email could not be sent, so the account was not created");
-        }
-    }
-
-    private static String randomPassword() {
+    static String randomPassword() {
         // Leaves out look-alike characters such as 0/O and 1/l.
         String letters = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
         var random = new java.security.SecureRandom();

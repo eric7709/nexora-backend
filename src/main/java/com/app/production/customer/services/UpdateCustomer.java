@@ -15,11 +15,14 @@ public class UpdateCustomer {
 
     @Transactional
     public Customer update(Long id, CustomerRequestDTO d) {
+        com.app.production.common.Birthday.check(d.birthMonth(), d.birthDay());
         var e = customers.findById(id).orElseThrow(() -> new NotFoundException("Customer not found"));
         e.setTitle(d.title());
         e.setFullName(d.fullName());
         e.setPhone(d.phone());
         e.setEmail(d.email());
+        e.setBirthMonth(d.birthMonth());
+        e.setBirthDay(d.birthDay());
         return e;
     }
 }

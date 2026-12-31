@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class UpdateBillOfMaterials {
     private final BillOfMaterialsRepository boms;
+    private final SendToAccountant sendToAccountant;
 
     @Transactional
     public BillOfMaterials update(Long id, SaveBillOfMaterialsRequest d) {
@@ -33,6 +34,10 @@ public class UpdateBillOfMaterials {
             e.getItems().add(line);
         }
         boms.flush();
+        // Not yet with the accountant (for example, rejected): saving sends it again.
+        if (e.getProductionOrder().getOrderStatus() == com.app.production.productionOrder.enums.OrderStatus.BOM_PREPARED) {
+            sendToAccountant.send(e.getProductionOrder());
+        }
         return e;
     }
 }

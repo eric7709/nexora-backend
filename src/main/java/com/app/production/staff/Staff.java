@@ -28,4 +28,10 @@ public class Staff {
     private StaffRole role;
     @Column(nullable = false)
     private boolean active = true;
+    /** When the password email is next due; null when none is waiting. */
+    private java.time.LocalDateTime passwordEmailDueAt;
+    private Integer passwordEmailAttempts;
+    /** Birthday without a year; both null when not given. */
+    private Integer birthMonth;
+    private Integer birthDay;
 }

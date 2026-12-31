@@ -34,7 +34,8 @@ public class ProductionOrderMapper {
             order.getRejectionReason(),
             Boolean.TRUE.equals(order.getLowDepositApproved()),
             order.getSalesPerson() == null ? null : order.getSalesPerson().getFullName(),
-            Boolean.TRUE.equals(order.getMdCustomer())
+            Boolean.TRUE.equals(order.getMdCustomer()),
+            order.getFundRejectionReason()
         );
     }
 

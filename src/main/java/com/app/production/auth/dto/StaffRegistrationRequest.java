@@ -8,5 +8,7 @@ public record StaffRegistrationRequest(
 @NotBlank String fullName,
 @NotBlank
 @Email String email,
-@NotNull StaffRole role) {
+@NotNull StaffRole role,
+Integer birthMonth,
+Integer birthDay) {
 }

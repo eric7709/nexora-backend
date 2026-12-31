@@ -44,6 +44,7 @@ public class ProductionOrder {
     public void setOrderStatus(OrderStatus status) {
         orderStatus = status;
         statusTimes.putIfAbsent(status, java.time.LocalDateTime.now());
+        if (status == OrderStatus.BOM_SENT_TO_ACCOUNTANT) fundRejectionReason = null;
     }
 
     @Enumerated(EnumType.STRING)
@@ -79,6 +80,10 @@ public class ProductionOrder {
     /** The accountant's proof that material funds were sent. */
     @Column(length = 500)
     private String fundReceiptUrl;
+
+    /** Why the accountant turned down the bill of materials. Cleared when it is sent again. */
+    @Column(length = 500)
+    private String fundRejectionReason;
 
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal deliveryFee = BigDecimal.ZERO;

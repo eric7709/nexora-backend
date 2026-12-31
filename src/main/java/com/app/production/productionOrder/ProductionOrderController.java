@@ -44,6 +44,7 @@ public class ProductionOrderController {
     private final com.app.production.productionOrder.services.ApproveLowDeposit lowDeposit;
     private final UpdateOrderStatus materials;
     private final ProductionOrderMapper mapper;
+    private final com.app.production.productionOrder.services.RejectFunds fundRejection;
 
     @GetMapping
     public PageResponse<ProductionOrderResponseDTO> search(ProductionOrderSearchCriteria criteria) {
@@ -86,6 +87,15 @@ public class ProductionOrderController {
         @Valid @RequestBody com.app.production.productionOrder.dto.RejectOrderRequest body
     ) {
         return mapper.response(rejection.reject(id, body.reason()));
+    }
+
+    @PatchMapping("/{id}/reject-funds")
+    @PreAuthorize("hasAnyRole('MD', 'ACCOUNTANT')")
+    public ProductionOrderResponseDTO rejectFunds(
+        @PathVariable Long id,
+        @Valid @RequestBody com.app.production.productionOrder.dto.RejectOrderRequest body
+    ) {
+        return mapper.response(fundRejection.reject(id, body.reason()));
     }
 
     @PutMapping("/{id}")

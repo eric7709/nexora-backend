@@ -20,4 +20,7 @@ public class Customer {
     private String phone;
     @Column(length = 180)
     private String email;
+    /** Birthday without a year; both null when not given. */
+    private Integer birthMonth;
+    private Integer birthDay;
 }

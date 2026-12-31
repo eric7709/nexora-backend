@@ -7,8 +7,6 @@ import com.app.production.billOfMaterials.*;
 import com.app.production.billOfMaterials.dto.SaveBillOfMaterialsRequest;
 import com.app.production.common.BadRequestException;
 import com.app.production.common.NotFoundException;
-import com.app.production.notification.services.NotifyRoles;
-import com.app.production.staff.enums.StaffRole;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class SaveBillOfMaterials {
     private final BillOfMaterialsRepository repository;
     private final ProductionOrderRepository orders;
-    private final NotifyRoles notifyRoles;
+    private final SendToAccountant sendToAccountant;
 
     @Transactional
     public BillOfMaterials save(SaveBillOfMaterialsRequest request) {
@@ -44,9 +42,7 @@ public class SaveBillOfMaterials {
         });
         BillOfMaterials saved = repository.save(bom);
         order.setOrderStatus(com.app.production.productionOrder.enums.OrderStatus.BOM_PREPARED);
-        notifyRoles.send(new StaffRole[] {StaffRole.PRODUCTION_MANAGER},
-            "Bill of materials saved", "A bill of materials has been saved for "
-                + "order " + order.getId() + ".", "BOM", saved.getId());
+        sendToAccountant.send(order);
         return saved;
     }
 }
