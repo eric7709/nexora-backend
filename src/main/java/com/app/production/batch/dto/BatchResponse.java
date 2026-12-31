@@ -20,5 +20,6 @@ public record BatchResponse(
     String design,
     BatchStatus status,
     Long createdById,
-    Long assignedToId
+    Long assignedToId,
+    Long customerId
 ) {}

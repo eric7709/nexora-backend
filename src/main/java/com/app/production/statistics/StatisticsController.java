@@ -25,7 +25,7 @@ public class StatisticsController {
     private final com.app.production.delivery.DeliveryRepository deliveries;
     private final com.app.production.workOrder.WorkOrderRepository workOrders;
 
-    public record Due(Long orderId, String customer, String product, BigDecimal quantity) {}
+    public record Due(Long orderId, String customer, String product, BigDecimal quantity, Long customerId) {}
     public record Dashboard(long orders, BigDecimal sales, long paymentCount, BigDecimal paymentTotal,
                             List<Due> toDeliver, List<Due> toStart) {}
 
@@ -63,7 +63,7 @@ public class StatisticsController {
     }
 
     private static Due due(ProductionOrder order, String product, BigDecimal quantity) {
-        return new Due(order.getId(), order.getCustomer().getFullName(), product, quantity);
+        return new Due(order.getId(), order.getCustomer().getFullName(), product, quantity, order.getCustomer().getId());
     }
 
     private static boolean within(LocalDate date, LocalDate from, LocalDate to) {

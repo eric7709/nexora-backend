@@ -13,6 +13,7 @@ public class ProductMapper {
         e.getCompany().getCustomer() == null ? null : e.getCompany().getCustomer().getFullName(),
         e.getCategory() == null ? null : e.getCategory().getId(),
         e.getCategory() == null ? null : e.getCategory().getName(),
-        e.getNafdacNumber(), e.getUnit(), e.getPrice(), e.getMeasurement(), e.getForm());
+        e.getNafdacNumber(), e.getUnit(), e.getPrice(), e.getMeasurement(), e.getForm(),
+        e.getCompany().getCustomer() == null ? null : e.getCompany().getCustomer().getId());
     }
 }

@@ -23,7 +23,8 @@ public class BatchMapper {
             batch.getDesign(),
             batch.getStatus(),
             batch.getCreatedBy() == null ? null : batch.getCreatedBy().getId(),
-            batch.getAssignedTo() == null ? null : batch.getAssignedTo().getId()
+            batch.getAssignedTo() == null ? null : batch.getAssignedTo().getId(),
+            batch.getProductionOrderItem().getProductionOrder().getCustomer().getId()
         );
     }
 }

@@ -28,7 +28,7 @@ public class InsightData {
     private final WorkOrderRepository workOrders;
     private final NotifyRoles notifyRoles;
 
-    public record Alert(Long orderId, String customer, String step, String level, String reason) {}
+    public record Alert(Long orderId, String customer, String step, String level, String reason, Long customerId) {}
 
     @Transactional(readOnly = true)
     public List<Alert> delays() {
@@ -53,7 +53,8 @@ public class InsightData {
                 reason = "No movement for " + idle + " days";
             }
             if (level != null) {
-                alerts.add(new Alert(order.getId(), order.getCustomer().getFullName(), words(status), level, reason));
+                alerts.add(new Alert(order.getId(), order.getCustomer().getFullName(), words(status), level, reason,
+                    order.getCustomer().getId()));
             }
         }
         alerts.sort(Comparator.comparing((Alert a) -> List.of("LATE", "DUE_SOON", "STUCK").indexOf(a.level())));

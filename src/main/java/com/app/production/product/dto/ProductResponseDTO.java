@@ -11,5 +11,6 @@ String nafdacNumber,
 java.math.BigDecimal unit,
 java.math.BigDecimal price,
 com.app.production.product.enums.Measurement measurement,
-com.app.production.product.enums.ProductForm form) {
+com.app.production.product.enums.ProductForm form,
+Long customerId) {
 }

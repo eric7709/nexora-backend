@@ -46,7 +46,7 @@ public class PaymentController {
     /** recordedAt is null for money taken before each payment was saved separately. */
     public record Row(String id, Long orderId, PaymentType type, String customerName, String productName,
                       BigDecimal amount, String receiptUrl, String recordedBy, LocalDateTime recordedAt,
-                      boolean outgoing, String courierName) {}
+                      boolean outgoing, String courierName, Long customerId) {}
 
     /** One page of the history. Search covers customer and product name; dates are inclusive. */
     @GetMapping("/search")
@@ -120,7 +120,7 @@ public class PaymentController {
             rows.add(new Row("request-" + request.getId(), null, PaymentType.FUND_REQUEST,
                 request.getRequester().getFullName(), kind.charAt(0) + kind.substring(1).toLowerCase(),
                 request.getPaidAmount(), request.getReceiptUrl(), request.getRespondedBy(),
-                request.getRespondedAt(), true, null));
+                request.getRespondedAt(), true, null, null));
         }
         rows.sort(java.util.Comparator.comparing(Row::recordedAt,
             java.util.Comparator.nullsLast(java.util.Comparator.<LocalDateTime>reverseOrder())));
@@ -181,6 +181,7 @@ public class PaymentController {
         String products = order.getItems().stream()
             .map(i -> i.getProduct().getProductName()).collect(Collectors.joining(", "));
         return new Row(id, order.getId(), type, order.getCustomer().getFullName(), products,
-            amount, receiptUrl, recordedBy, recordedAt, outgoing, courierName);
+            amount, receiptUrl, recordedBy, recordedAt, outgoing, courierName,
+            order.getCustomer().getId());
     }
 }
